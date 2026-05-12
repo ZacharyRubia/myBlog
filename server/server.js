@@ -117,59 +117,7 @@ app.get("/api/posts", (req, res) => {
     console.error("获取文章列表失败:", err);
     res.status(500).json({ error: "无法读取文章列表" });
   }
-});// 获取文章/合集列表
-app.get("/api/posts", (req, res) => {
-  try {
-    const dirents = fs.readdirSync(POSTS_DIR, { withFileTypes: true });
-
-    const items = dirents.map(entry => {
-      try {
-        if (entry.isFile()) {
-          if (!entry.name.endsWith(".md")) return null;
-          const meta = readPostMeta(path.join(POSTS_DIR, entry.name));
-          return { type: "post", ...meta, slug: path.basename(entry.name, ".md") };
-        }
-
-        if (entry.isDirectory()) {
-          const folderPath = path.join(POSTS_DIR, entry.name);
-          const mdFiles = fs.readdirSync(folderPath).filter(f => f.endsWith(".md"));
-
-          if (mdFiles.length === 1) {
-            // 单篇文章（只有一个 md 文件）
-            const meta = readPostMeta(path.join(folderPath, mdFiles[0]));
-            return { type: "post", ...meta, slug: entry.name };
-          } else if (mdFiles.length > 1) {
-            // 合集
-            const sorted = mdFiles.sort();
-            const first = sorted[0];
-            const firstMeta = readPostMeta(path.join(folderPath, first));
-            return {
-              type: "collection",
-              name: entry.name,
-              count: mdFiles.length,
-              author: firstMeta.author || "",
-              firstDate: firstMeta.date || null,
-              excerpt: firstMeta.excerpt || "",
-            };
-          } else {
-            // 空文件夹
-            return { type: "collection", name: entry.name, count: 0 };
-          }
-        }
-        return null;
-      } catch (err) {
-        console.error("处理目录项出错，跳过：", entry.name, err);
-        return null;
-      }
-    }).filter(Boolean);
-
-    res.json(items);
-  } catch (err) {
-    console.error("获取文章列表失败:", err);
-    res.status(500).json({ error: "无法读取文章列表" });
-  }
 });
-
 
 // 获取合集内容
 app.get("/api/collection/:name", (req, res) => {
@@ -259,6 +207,74 @@ app.get("/api/posts/:slug", (req, res) => {
   } catch (err) {
     console.error("读取文章失败:", err);
     res.status(500).send("error");
+  }
+});
+
+// 更新文章
+app.put("/api/posts/:slug", (req, res) => {
+  try {
+    const { slug } = req.params;
+    const { title, content, author } = req.body;
+    
+    if (!content) {
+      return res.status(400).json({ error: "内容不能为空" });
+    }
+
+    let filePath = path.join(POSTS_DIR, `${slug}.md`);
+    let folderPath;
+
+    if (!fs.existsSync(filePath)) {
+      folderPath = path.join(POSTS_DIR, slug);
+      filePath = path.join(folderPath, "index.md");
+      
+      if (!fs.existsSync(filePath)) {
+        filePath = path.join(folderPath, `${slug}.md`);
+      }
+    }
+
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({ error: "文章不存在" });
+    }
+
+    const date = new Date().toISOString().split('T')[0];
+    const frontmatter = { title, author, date };
+    const markdown = matter.stringify(content, frontmatter);
+    
+    fs.writeFileSync(filePath, markdown, "utf-8");
+    
+    res.json({ ok: true, message: "更新成功" });
+  } catch (err) {
+    console.error("更新文章失败:", err);
+    res.status(500).json({ error: "更新失败" });
+  }
+});
+
+// 更新合集中的文章
+app.put("/api/posts/:collection/:slug", (req, res) => {
+  try {
+    const { collection, slug } = req.params;
+    const { title, content, author } = req.body;
+    
+    if (!content) {
+      return res.status(400).json({ error: "内容不能为空" });
+    }
+
+    const filePath = path.join(POSTS_DIR, collection, `${slug}.md`);
+    
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({ error: "文章不存在" });
+    }
+
+    const date = new Date().toISOString().split('T')[0];
+    const frontmatter = { title, author, date };
+    const markdown = matter.stringify(content, frontmatter);
+    
+    fs.writeFileSync(filePath, markdown, "utf-8");
+    
+    res.json({ ok: true, message: "更新成功" });
+  } catch (err) {
+    console.error("更新文章失败:", err);
+    res.status(500).json({ error: "更新失败" });
   }
 });
 
