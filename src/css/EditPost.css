@@ -1,0 +1,78 @@
+/* EditPost.css */
+
+.edit-post-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.edit-post-header {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.edit-post-input {
+  flex: 3;
+  padding: 10px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+}
+
+.edit-post-author {
+  flex: 1;
+  padding: 10px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+}
+
+.edit-post-form {
+  display: flex;
+  gap: 20px;
+}
+
+.edit-post-textarea {
+  flex: 1;
+  height: 70vh;
+  font-family: monospace;
+  padding: 12px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.edit-post-preview {
+  flex: 1;
+  height: 70vh;
+  overflow-y: auto;
+  background: #fafafa;
+  padding: 12px;
+  border: 1px solid #eee;
+  border-radius: 4px;
+}
+
+.edit-post-actions {
+  margin-top: 16px;
+  display: flex;
+  gap: 10px;
+}
+
+.edit-post-button {
+  padding: 8px 14px;
+  background: #000;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.edit-post-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.edit-post-loading {
+  text-align: center;
+  margin-top: 30px;
+}

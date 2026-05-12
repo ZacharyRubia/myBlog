@@ -16,7 +16,8 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-const ROOT = path.resolve(__dirname, "..");process.cwd();
+const ROOT = path.resolve(__dirname, "..");
+process.cwd();
 const POSTS_DIR = path.join(ROOT, "posts");
 const TRASH_DIR = path.join(ROOT, "trash");
 const UPLOADS_DIR = path.join(ROOT, "uploads");
@@ -65,7 +66,7 @@ function readPostMeta(filePath) {
 }
 
 
-// 获取文章/合集列表
+// 获取文章/合集列表（支持分页）
 app.get("/api/posts", (req, res) => {
   try {
     const dirents = fs.readdirSync(POSTS_DIR, { withFileTypes: true });
@@ -112,7 +113,24 @@ app.get("/api/posts", (req, res) => {
       }
     }).filter(Boolean);
 
-    res.json(items);
+    // 分页处理
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const total = items.length;
+    const totalPages = Math.ceil(total / limit);
+    const start = (page - 1) * limit;
+    const end = start + limit;
+    const paginatedItems = items.slice(start, end);
+
+    res.json({
+      data: paginatedItems,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages,
+      },
+    });
   } catch (err) {
     console.error("获取文章列表失败:", err);
     res.status(500).json({ error: "无法读取文章列表" });

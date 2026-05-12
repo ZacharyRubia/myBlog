@@ -4,7 +4,9 @@ import { useParams, useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
-import rehypeMathjax from "rehype-mathjax";
+import rehypeKatex from "rehype-katex";
+import "katex/dist/katex.min.css";
+import "../css/EditPost.css";
 
 export default function EditPost() {
   const { slug } = useParams();
@@ -24,8 +26,8 @@ export default function EditPost() {
         return r.json();
       })
       .then((data) => {
-        setTitle(data.meta?.title || "");
-        setAuthor(data.meta?.author || "");
+        setTitle(data.title || "");
+        setAuthor(data.author || "");
         setContent(data.content || "");
       })
       .catch((e) => {
@@ -59,86 +61,44 @@ export default function EditPost() {
     navigate(`/post/${slug}`);
   };
 
-  if (loading) return <p style={{ textAlign: "center", marginTop: 30 }}>加载中…</p>;
+  if (loading) return <p className="edit-post-loading">加载中…</p>;
 
   return (
-    <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "20px" }}>
+    <div className="edit-post-container">
       <h1>编辑文章</h1>
 
-      <div style={{ display: "flex", gap: 10, marginBottom: 10 }}>
+      <div className="edit-post-header">
         <input
+          className="edit-post-input"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="文章标题"
-          style={{ flex: 3, padding: 10, borderRadius: 4, border: "1px solid #ccc" }}
         />
         <input
+          className="edit-post-author"
           value={author}
           onChange={(e) => setAuthor(e.target.value)}
           placeholder="作者"
-          style={{ flex: 1, padding: 10, borderRadius: 4, border: "1px solid #ccc" }}
         />
       </div>
 
-      <form onSubmit={handleSave} style={{ display: "flex", gap: 20 }}>
+      <form className="edit-post-form" onSubmit={handleSave}>
         <textarea
+          className="edit-post-textarea"
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          style={{
-            flex: 1,
-            height: "70vh",
-            fontFamily: "monospace",
-            padding: 12,
-            borderRadius: 4,
-            border: "1px solid #ccc",
-            whiteSpace: "pre-wrap",
-            overflowWrap: "break-word",
-          }}
         />
 
-        <div
-          style={{
-            flex: 1,
-            height: "70vh",
-            overflowY: "auto",
-            background: "#fafafa",
-            padding: 12,
-            border: "1px solid #eee",
-            borderRadius: 4,
-          }}
-        >
-          <ReactMarkdown children={content} remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeMathjax]} />
+        <div className="edit-post-preview">
+          <ReactMarkdown children={content} remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]} />
         </div>
       </form>
 
-      <div style={{ marginTop: 16, display: "flex", gap: 10 }}>
-        <button
-          type="button"
-          onClick={handleCancel}
-          style={{
-            padding: "8px 14px",
-            background: "#000",
-            color: "#fff",
-            border: "none",
-            borderRadius: 6,
-            cursor: "pointer",
-          }}
-        >
+      <div className="edit-post-actions">
+        <button className="edit-post-button" type="button" onClick={handleCancel}>
           取消
         </button>
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={saving}
-          style={{
-            padding: "8px 14px",
-            background: "#000",
-            color: "#fff",
-            border: "none",
-            borderRadius: 6,
-            cursor: "pointer",
-          }}
-        >
+        <button className="edit-post-button" type="button" onClick={handleSave} disabled={saving}>
           {saving ? "保存中..." : "保存"}
         </button>
       </div>

@@ -2,24 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useParams, useOutletContext } from "react-router-dom";
 import "../css/CollectionView.css";
-
-function getExcerpt(text, maxLength = 30) {
-  if (!text) return "";
-  let clean = text.replace(/[\r\n]+/g, " ").trim();
-  if (clean.length <= maxLength) return clean;
-  let truncated = clean.slice(0, maxLength);
-  const lastPunctuation = Math.max(
-    truncated.lastIndexOf("。"),
-    truncated.lastIndexOf("."),
-    truncated.lastIndexOf(" "),
-    truncated.lastIndexOf("，"),
-    truncated.lastIndexOf(",")
-  );
-  if (lastPunctuation > 0) {
-    truncated = truncated.slice(0, lastPunctuation + 1);
-  }
-  return truncated + (truncated.endsWith("。") || truncated.endsWith(".") ? "" : "...");
-}
+import { getExcerpt } from "../utils";
 
 export default function CollectionView() {
   const { collection } = useParams();

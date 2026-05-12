@@ -2,40 +2,27 @@
 import React, { useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import "./css/App.css";
-
-function getExcerpt(text, maxLength = 30) {
-  if (!text) return "";
-  let clean = text.replace(/[\r\n]+/g, " ").trim();
-  if (clean.length <= maxLength) return clean;
-
-  let truncated = clean.slice(0, maxLength);
-  const lastPunctuation = Math.max(
-    truncated.lastIndexOf("。"),
-    truncated.lastIndexOf("."),
-    truncated.lastIndexOf(" "),
-    truncated.lastIndexOf("，"),
-    truncated.lastIndexOf(",")
-  );
-  if (lastPunctuation > 0) {
-    truncated = truncated.slice(0, lastPunctuation + 1);
-  }
-  return truncated + (truncated.endsWith("。") || truncated.endsWith(".") ? "" : "...");
-}
+import { getExcerpt } from "./utils";
 
 export default function App() {
   const [posts, setPosts] = useState([]);
+  const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, totalPages: 1 });
   const [error, setError] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
 
   // 从 Outlet context 取到 search（如果没有 context 则为空字符串）
   const outlet = useOutletContext() || {};
   const search = (outlet.search || "").toLowerCase();
 
   useEffect(() => {
-    fetch("/api/posts")
+    fetch(`/api/posts?page=${currentPage}&limit=10`)
       .then(res => res.json())
-      .then(setPosts)
+      .then(data => {
+        setPosts(data.data || data);
+        setPagination(data.pagination || { page: 1, limit: 10, total: data.length, totalPages: 1 });
+      })
       .catch(err => setError(err.message));
-  }, []);
+  }, [currentPage]);
 
   // 根据 search 动态过滤（匹配标题/摘要/作者）
   const visiblePosts = posts.filter((post) => {
@@ -46,6 +33,12 @@ export default function App() {
     const combined = `${title} ${excerpt} ${author}`.toLowerCase();
     return combined.includes(search);
   });
+
+  const handlePageChange = (page) => {
+    if (page >= 1 && page <= pagination.totalPages) {
+      setCurrentPage(page);
+    }
+  };
 
   return (
     <div>
@@ -80,6 +73,29 @@ export default function App() {
           </Link>
         ))}
       </div>
+
+      {/* 分页组件 */}
+      {pagination.totalPages > 1 && (
+        <div className="pagination">
+          <button
+            className="pagination-button"
+            onClick={() => handlePageChange(currentPage - 1)}
+            disabled={currentPage === 1}
+          >
+            ← 上一页
+          </button>
+          <span className="pagination-info">
+            第 {currentPage} / {pagination.totalPages} 页
+          </span>
+          <button
+            className="pagination-button"
+            onClick={() => handlePageChange(currentPage + 1)}
+            disabled={currentPage === pagination.totalPages}
+          >
+            下一页 →
+          </button>
+        </div>
+      )}
     </div>
   );
 }
