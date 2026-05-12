@@ -1,0 +1,73 @@
+/* Markdown 渲染容器的基础样式 */
+.markdown-body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  color: #111;
+  line-height: 1.8;
+  word-wrap: break-word;
+}
+
+/* KaTeX 块级公式间距 */
+.katex-display {
+  margin: 1em 0;
+  overflow: auto;
+}
+
+/* 代码块样式（中英文分字体） */
+.markdown-body pre {
+  background: #f7f7f7;
+  padding: 12px;
+  border-radius: 6px;
+  overflow: auto;
+  font-family: "Fira Code", "Consolas", monospace,
+               "Noto Sans SC", "Microsoft YaHei", "PingFang SC";
+  line-height: 1.6;
+  font-size: 0.95rem; /* 基础字号 */
+}
+
+/* 代码块内的中文字体稍微缩小（让宽度更接近英文） */
+.markdown-body pre:lang(zh),
+.markdown-body pre :lang(zh),
+.markdown-body pre:lang(zh-CN),
+.markdown-body pre :lang(zh-CN) {
+  font-size: 0.9rem; /* 比英文小一点 */
+}
+
+/* 行内代码字体 */
+.markdown-body code {
+  font-family: "Fira Code", "Consolas", monospace,
+               "Noto Sans SC", "Microsoft YaHei", "PingFang SC";
+  font-size: 0.95rem;
+}
+
+/* 行内代码里的中文字体缩小 */
+.markdown-body code:lang(zh),
+.markdown-body code :lang(zh),
+.markdown-body code:lang(zh-CN),
+.markdown-body code :lang(zh-CN) {
+  font-size: 0.9rem;
+}
+
+/* 表格样式 */
+.markdown-body table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.markdown-body table th,
+.markdown-body table td {
+  border: 1px solid #ddd;
+  padding: 6px 8px;
+}
+
+/* 图片自适应 */
+.markdown-body img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0.6em 0;
+}
+
+/* KaTeX 行内公式微调 */
+.katex {
+  line-height: 1.2;
+}

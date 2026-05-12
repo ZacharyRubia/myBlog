@@ -1,0 +1,29 @@
+/* src/css/PostView.css */
+
+.post-view {
+  width: 100%;            /* 使用父 .page-container 的宽度（不再 margin: auto） */
+  box-sizing: border-box;
+  padding: 20px;          /* 内部与卡片视觉上保持类似留白 */
+  border: 1px solid #ccc; /* 矩形边框 */
+  background-color: #fff;
+}
+
+.post-title {
+  margin-bottom: 10px;
+  font-size: 28px;
+}
+
+.post-meta {
+  margin-bottom: 20px;
+  color: #555;
+}
+
+.back-links {
+  margin-top: 20px;
+}
+
+.back-button {
+  margin-right: 10px;
+  text-decoration: none;
+  color: #000000;
+}

@@ -1,0 +1,55 @@
+/* 极简黑白风格布局
+.page-container {
+  max-width: 900px;
+  margin: auto;
+  padding: 20px;
+} */
+
+.card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card {
+  border: 1px solid black;
+  padding: 16px;
+  background-color: white;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.card:hover {
+  border-color: #333;
+  transform: translateY(-2px);
+}
+
+.card-title {
+  font-size: 1.2rem;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.card-meta {
+  font-size: 0.85rem;
+  color: #555;
+  margin-bottom: 8px;
+}
+
+.card-excerpt {
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: #222;
+}
+
+/* 响应式布局 */
+@media (max-width: 600px) {
+  .page-container {
+    padding: 12px;
+  }
+  .card {
+    padding: 12px;
+  }
+  .card-title {
+    font-size: 1rem;
+  }
+}

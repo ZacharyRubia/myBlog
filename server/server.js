@@ -1,0 +1,300 @@
+import express from "express";
+import fs from "fs";
+import path from "path";
+import matter from "gray-matter";
+import cors from "cors";
+import multer from "multer";
+import fse from "fs-extra";
+import { fileURLToPath } from "url";
+
+// 在 ESM 模块中获取 __dirname
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+const ROOT = path.resolve(__dirname, "..");process.cwd();
+const POSTS_DIR = path.join(ROOT, "posts");
+const TRASH_DIR = path.join(ROOT, "trash");
+const UPLOADS_DIR = path.join(ROOT, "uploads");
+
+[POSTS_DIR, TRASH_DIR, UPLOADS_DIR].forEach(dir => {
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+});
+
+app.use("/uploads", express.static(UPLOADS_DIR));
+app.use("/posts", express.static(POSTS_DIR));
+
+const upload = multer({ dest: UPLOADS_DIR });
+
+function textFromMarkdown(md) {
+  if (!md) return "";
+  let s = md;
+  s = s.replace(/```[\s\S]*?```/g, " ");
+  s = s.replace(/`[^`]*`/g, " ");
+  s = s.replace(/!\[([^\]]*)\]\([^\)]*\)/g, "$1");
+  s = s.replace(/\[([^\]]+)\]\([^\)]*\)/g, "$1");
+  s = s.replace(/^#{1,6}\s*/gm, "");
+  s = s.replace(/<[^>]+>/g, " ");
+  s = s.replace(/^\s*>+/gm, "");
+  s = s.replace(/^\s*([-*+]|\d+\.)\s+/gm, "");
+  s = s.replace(/[*_~]/g, "");
+  s = s.replace(/\s+/g, " ").trim();
+  return s;
+}
+
+function readPostMeta(filePath) {
+  const raw = fs.readFileSync(filePath, "utf-8");
+  const parsed = matter(raw);
+  const data = parsed.data || {};
+  const body = parsed.content || "";
+  const excerptFull = textFromMarkdown(body) || "";
+  const excerpt = excerptFull.slice(0, 30);
+  return {
+    slug: path.basename(filePath, ".md"), // ✅ 文件名
+    title: data.title || path.basename(filePath, ".md"),
+    date: data.date || null,
+    author: data.author || "",
+    excerpt,
+  };
+}
+
+
+// 获取文章/合集列表
+app.get("/api/posts", (req, res) => {
+  try {
+    const dirents = fs.readdirSync(POSTS_DIR, { withFileTypes: true });
+
+    const items = dirents.map(entry => {
+      try {
+        if (entry.isFile()) {
+          if (!entry.name.endsWith(".md")) return null;
+          const meta = readPostMeta(path.join(POSTS_DIR, entry.name));
+          return { type: "post", ...meta, slug: path.basename(entry.name, ".md") };
+        }
+
+        if (entry.isDirectory()) {
+          const folderPath = path.join(POSTS_DIR, entry.name);
+          const indexFile = path.join(folderPath, "index.md");
+
+          if (fs.existsSync(indexFile)) {
+            // 单篇文章（index.md）
+            const meta = readPostMeta(indexFile);
+            return { type: "post", ...meta, slug: entry.name };
+          } else {
+            // 合集
+            const mdFiles = fs.readdirSync(folderPath).filter(f => f.endsWith(".md"));
+            if (mdFiles.length === 0) {
+              return { type: "collection", name: entry.name, count: 0 };
+            }
+            const sorted = mdFiles.sort();
+            const first = sorted[0];
+            const firstMeta = readPostMeta(path.join(folderPath, first));
+            return {
+              type: "collection",
+              name: entry.name,
+              count: mdFiles.length,
+              author: firstMeta.author || "",
+              firstDate: firstMeta.date || null,
+              excerpt: firstMeta.excerpt || "",
+            };
+          }
+        }
+        return null;
+      } catch (err) {
+        console.error("处理目录项出错，跳过：", entry.name, err);
+        return null;
+      }
+    }).filter(Boolean);
+
+    res.json(items);
+  } catch (err) {
+    console.error("获取文章列表失败:", err);
+    res.status(500).json({ error: "无法读取文章列表" });
+  }
+});// 获取文章/合集列表
+app.get("/api/posts", (req, res) => {
+  try {
+    const dirents = fs.readdirSync(POSTS_DIR, { withFileTypes: true });
+
+    const items = dirents.map(entry => {
+      try {
+        if (entry.isFile()) {
+          if (!entry.name.endsWith(".md")) return null;
+          const meta = readPostMeta(path.join(POSTS_DIR, entry.name));
+          return { type: "post", ...meta, slug: path.basename(entry.name, ".md") };
+        }
+
+        if (entry.isDirectory()) {
+          const folderPath = path.join(POSTS_DIR, entry.name);
+          const mdFiles = fs.readdirSync(folderPath).filter(f => f.endsWith(".md"));
+
+          if (mdFiles.length === 1) {
+            // 单篇文章（只有一个 md 文件）
+            const meta = readPostMeta(path.join(folderPath, mdFiles[0]));
+            return { type: "post", ...meta, slug: entry.name };
+          } else if (mdFiles.length > 1) {
+            // 合集
+            const sorted = mdFiles.sort();
+            const first = sorted[0];
+            const firstMeta = readPostMeta(path.join(folderPath, first));
+            return {
+              type: "collection",
+              name: entry.name,
+              count: mdFiles.length,
+              author: firstMeta.author || "",
+              firstDate: firstMeta.date || null,
+              excerpt: firstMeta.excerpt || "",
+            };
+          } else {
+            // 空文件夹
+            return { type: "collection", name: entry.name, count: 0 };
+          }
+        }
+        return null;
+      } catch (err) {
+        console.error("处理目录项出错，跳过：", entry.name, err);
+        return null;
+      }
+    }).filter(Boolean);
+
+    res.json(items);
+  } catch (err) {
+    console.error("获取文章列表失败:", err);
+    res.status(500).json({ error: "无法读取文章列表" });
+  }
+});
+
+
+// 获取合集内容
+app.get("/api/collection/:name", (req, res) => {
+  try {
+    const folderPath = path.join(POSTS_DIR, req.params.name);
+    if (!fs.existsSync(folderPath) || !fs.statSync(folderPath).isDirectory()) {
+      return res.status(404).send("Collection not found");
+    }
+    const mdFiles = fs.readdirSync(folderPath).filter(f => f.endsWith(".md")).sort();
+    const posts = mdFiles
+      .map(f => {
+        try {
+          const meta = readPostMeta(path.join(folderPath, f));
+          return { slug: path.basename(f, ".md"), ...meta }; // ✅ 用文件名作为 slug
+        } catch (e) {
+          console.error("读取合集中文件失败，跳过：", f, e);
+          return null;
+        }
+      })
+      .filter(Boolean);
+    res.json(posts);
+  } catch (err) {
+    console.error("获取合集失败:", err);
+    res.status(500).send("error");
+  }
+});
+
+
+// 合集内文章
+app.get("/api/posts/:collection/:slug", (req, res) => {
+  try {
+    const { collection, slug } = req.params;
+    const filePath = path.join(POSTS_DIR, collection, `${slug}.md`);
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).send("not found");
+    }
+    const raw = fs.readFileSync(filePath, "utf-8");
+    const parsed = matter(raw);
+    const data = parsed.data || {};
+    const body = parsed.content || "";
+    res.json({
+      slug,
+      title: data.title || slug,
+      date: data.date || null,
+      author: data.author || "",
+      content: body,
+      excerpt: textFromMarkdown(body).slice(0, 30),
+    });
+  } catch (err) {
+    console.error("读取合集文章失败:", err);
+    res.status(500).send("error");
+  }
+});
+
+// 普通文章（单段路径）
+app.get("/api/posts/:slug", (req, res) => {
+  try {
+    const slug = req.params.slug;
+    let filePath = path.join(POSTS_DIR, `${slug}.md`);
+
+    if (!fs.existsSync(filePath)) {
+      const folderFileOld = path.join(POSTS_DIR, slug, `${slug}.md`);
+      const folderFileIndex = path.join(POSTS_DIR, slug, "index.md");
+      if (fs.existsSync(folderFileIndex)) {
+        filePath = folderFileIndex;
+      } else if (fs.existsSync(folderFileOld)) {
+        filePath = folderFileOld;
+      }
+    }
+
+    if (!filePath || !fs.existsSync(filePath)) {
+      return res.status(404).send("not found");
+    }
+
+    const raw = fs.readFileSync(filePath, "utf-8");
+    const parsed = matter(raw);
+    const data = parsed.data || {};
+    const body = parsed.content || "";
+    res.json({
+      slug,
+      title: data.title || slug,
+      date: data.date || null,
+      author: data.author || "",
+      content: body,
+      excerpt: textFromMarkdown(body).slice(0, 30),
+    });
+  } catch (err) {
+    console.error("读取文章失败:", err);
+    res.status(500).send("error");
+  }
+});
+
+app.delete("/api/posts/:slug", (req, res) => {
+  try {
+    const slugParts = req.params.slug.split("/");
+    let srcPath;
+    if (slugParts.length === 1) {
+      srcPath = path.join(POSTS_DIR, slugParts[0], "index.md");
+      if (!fs.existsSync(srcPath)) {
+        srcPath = path.join(POSTS_DIR, `${slugParts[0]}.md`);
+      }
+    } else if (slugParts.length === 2) {
+      srcPath = path.join(POSTS_DIR, slugParts[0], `${slugParts[1]}.md`);
+    }
+    if (!srcPath || !fs.existsSync(srcPath)) {
+      return res.status(404).send("not found");
+    }
+    const destPath = path.join(TRASH_DIR, path.basename(srcPath));
+    fse.moveSync(srcPath, destPath, { overwrite: true });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("删除文章失败:", err);
+    res.status(500).send("error");
+  }
+});
+
+app.post("/api/upload", upload.single("file"), (req, res) => {
+  try {
+    res.json({ url: `/uploads/${req.file.filename}` });
+  } catch (err) {
+    console.error("上传失败:", err);
+    res.status(500).send("error");
+  }
+});
+
+const PORT = 3001;
+app.listen(PORT, () => {
+  console.log(`✅ backend http://localhost:${PORT}`);});

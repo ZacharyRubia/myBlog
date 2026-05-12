@@ -1,0 +1,97 @@
+/* src/css/main.css */
+
+/* 如果你用自定义字体（如 Pacifico），保留 @font-face（路径按项目存放） */
+@font-face {
+  font-family: Pacifico-Regular;
+  src: url("../fonts/Pacifico-Regular.ttf");
+}
+
+/* page-container：统一页面主容器（标题/内容都使用相同的宽度与左右 padding） */
+.page-container {
+  max-width: 900px;
+  margin: 0 auto;     /* 居中 */
+  padding: 20px;      /* 统一内边距（注意：不要在子组件里再次套用 page-container） */
+  box-sizing: border-box;
+}
+
+/* header 标题样式 */
+.main-page-header {
+  font-family: Pacifico-Regular, "Arial", sans-serif;
+  font-size: 36px;    /* 明确单位 px */
+  margin: 0;          /* 由 header-row 控制下方间距 */
+  line-height: 1;
+  /* 为使标题与卡片左边对齐，保证 page-container 的 padding 与 main 使用一致 */
+}
+
+/* header-row：让标题和搜索框同行对齐 */
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px; /* 标题与搜索框间距 */
+}
+
+/* 搜索框容器（可微调对齐） */
+.search-wrapper {
+  width: 360px;          /* 默认宽度，可改为 % 或 max-width */
+  max-width: 45%;
+  min-width: 160px;
+}
+
+/* 搜索输入：只有底部一条下划线的风格 */
+.search-input {
+  width: 100%;
+  padding: 6px 8px;
+  font-size: 16px;
+  border: none;
+  border-bottom: 1px solid #cfcfcf;
+  background: transparent;
+  outline: none;
+  transition: border-color 0.15s ease;
+  color: inherit;
+}
+
+.search-wrapper {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.search-input {
+  max-width: 360px; /* 控制最大宽度 */
+  width: 100%;
+}
+
+
+/* placeholder 颜色 */
+.search-input::placeholder {
+  color: #999;
+}
+
+/* focus 时底线颜色加深 */
+.search-input:focus {
+  border-bottom-color: #333;
+  box-shadow: none;
+}
+
+/* 小屏响应处理：标题与搜索框换行，搜索框占满宽度 */
+@media (max-width: 600px) {
+  .page-container {
+    padding: 12px;
+  }
+  .main-page-header {
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+  .header-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .search-wrapper {
+    width: 100%;
+    max-width: 100%;
+  }
+  .search-input {
+    width: 100%;
+  }
+}
