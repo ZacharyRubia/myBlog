@@ -9,7 +9,7 @@ import "katex/dist/katex.min.css";
 import "../css/EditPost.css";
 
 export default function EditPost() {
-  const { slug } = useParams();
+  const { collection, slug } = useParams();
   const navigate = useNavigate();
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
@@ -20,7 +20,15 @@ export default function EditPost() {
   useEffect(() => {
     if (!slug) return;
     setLoading(true);
-    fetch(`/api/posts/${slug}`)
+    
+    let url = "";
+    if (collection && slug) {
+      url = `/api/posts/${encodeURIComponent(collection)}/${encodeURIComponent(slug)}`;
+    } else if (slug) {
+      url = `/api/posts/${encodeURIComponent(slug)}`;
+    }
+
+    fetch(url)
       .then((r) => {
         if (!r.ok) throw new Error("not found");
         return r.json();
@@ -35,20 +43,32 @@ export default function EditPost() {
         alert("加载文章失败");
       })
       .finally(() => setLoading(false));
-  }, [slug]);
+  }, [collection, slug]);
 
   const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
     try {
-      const res = await fetch(`/api/posts/${slug}`, {
+      let url = "";
+      if (collection && slug) {
+        url = `/api/posts/${encodeURIComponent(collection)}/${encodeURIComponent(slug)}`;
+      } else if (slug) {
+        url = `/api/posts/${encodeURIComponent(slug)}`;
+      }
+
+      const res = await fetch(url, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title, content, author }),
       });
       if (!res.ok) throw new Error("保存失败");
       alert("保存成功");
-      navigate(`/post/${slug}`);
+      
+      if (collection && slug) {
+        navigate(`/collection/${encodeURIComponent(collection)}/${encodeURIComponent(slug)}`);
+      } else {
+        navigate(`/post/${encodeURIComponent(slug)}`);
+      }
     } catch (err) {
       console.error(err);
       alert("保存失败");
@@ -58,7 +78,11 @@ export default function EditPost() {
   };
 
   const handleCancel = () => {
-    navigate(`/post/${slug}`);
+    if (collection && slug) {
+      navigate(`/collection/${encodeURIComponent(collection)}/${encodeURIComponent(slug)}`);
+    } else {
+      navigate(`/post/${encodeURIComponent(slug)}`);
+    }
   };
 
   if (loading) return <p className="edit-post-loading">加载中…</p>;

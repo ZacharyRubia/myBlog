@@ -159,7 +159,7 @@ app.get("/api/collection/:name", (req, res) => {
     res.json(posts);
   } catch (err) {
     console.error("获取合集失败:", err);
-    res.status(500).send("error");
+    res.status(500).json({ error: "获取合集失败" });
   }
 });
 
@@ -186,7 +186,7 @@ app.get("/api/posts/:collection/:slug", (req, res) => {
     });
   } catch (err) {
     console.error("读取合集文章失败:", err);
-    res.status(500).send("error");
+    res.status(500).json({ error: "读取合集文章失败" });
   }
 });
 
@@ -224,7 +224,7 @@ app.get("/api/posts/:slug", (req, res) => {
     });
   } catch (err) {
     console.error("读取文章失败:", err);
-    res.status(500).send("error");
+    res.status(500).json({ error: "读取文章失败" });
   }
 });
 
@@ -316,7 +316,40 @@ app.delete("/api/posts/:slug", (req, res) => {
     res.json({ ok: true });
   } catch (err) {
     console.error("删除文章失败:", err);
-    res.status(500).send("error");
+    res.status(500).json({ error: "删除文章失败" });
+  }
+});
+
+// 创建新文章
+app.post("/api/posts", (req, res) => {
+  try {
+    const { title, content, author } = req.body;
+    
+    if (!content) {
+      return res.status(400).json({ error: "内容不能为空" });
+    }
+
+    // 生成 slug（使用标题或默认值）
+    let slug = title ? title.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]+/g, "-").replace(/^-|-$/g, "") : "untitled";
+    if (!slug) slug = "untitled";
+
+    const folderPath = path.join(POSTS_DIR, slug);
+    const filePath = path.join(folderPath, "index.md");
+    
+    if (!fs.existsSync(folderPath)) {
+      fs.mkdirSync(folderPath, { recursive: true });
+    }
+
+    const date = new Date().toISOString().split('T')[0];
+    const frontmatter = { title, author, date };
+    const markdown = matter.stringify(content, frontmatter);
+    
+    fs.writeFileSync(filePath, markdown, "utf-8");
+    
+    res.json({ ok: true, slug, message: "创建成功" });
+  } catch (err) {
+    console.error("创建文章失败:", err);
+    res.status(500).json({ error: "创建失败" });
   }
 });
 
@@ -325,7 +358,7 @@ app.post("/api/upload", upload.single("file"), (req, res) => {
     res.json({ url: `/uploads/${req.file.filename}` });
   } catch (err) {
     console.error("上传失败:", err);
-    res.status(500).send("error");
+    res.status(500).json({ error: "上传失败" });
   }
 });
 
