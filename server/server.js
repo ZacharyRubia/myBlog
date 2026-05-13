@@ -243,33 +243,13 @@ app.get("/api/search", (req, res) => {
   }
 });
 
-// 模糊匹配函数
+// 模糊匹配函数 - 只匹配合集名和文章标题
 function fuzzyMatch(text, query) {
   if (!text || !query) return false;
   const textLower = text.toLowerCase();
   
-  if (textLower.includes(query)) return true;
-  
-  const textPinyin = toPinyin(textLower);
-  const queryPinyin = toPinyin(query);
-  
-  if (textPinyin.includes(queryPinyin)) return true;
-  
-  if (queryPinyin.length >= 2) {
-    const queryFirstChars = queryPinyin.split(' ').map(word => word[0]).join('');
-    if (textPinyin.split(' ').map(word => word[0]).join('').includes(queryFirstChars)) {
-      return true;
-    }
-  }
-  
-  let queryIdx = 0;
-  for (let i = 0; i < textLower.length && queryIdx < query.length; i++) {
-    if (textLower[i] === query[queryIdx]) {
-      queryIdx++;
-    }
-  }
-  
-  return queryIdx === query.length;
+  // 直接包含匹配
+  return textLower.includes(query);
 }
 
 // 汉字转拼音（简易版）
