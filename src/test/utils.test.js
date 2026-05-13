@@ -21,8 +21,8 @@ describe('getExcerpt', () => {
   });
 
   it('should break at punctuation', () => {
-    const text = '这是第一段。这是第二段。';
-    const result = getExcerpt(text, 15);
+    const text = '这是第一段。这是第二段。这是第三段。';
+    const result = getExcerpt(text, 10);
     expect(result).toBe('这是第一段。');
   });
 
