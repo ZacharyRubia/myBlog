@@ -1,5 +1,5 @@
 // src/main.jsx
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Routes, Route, Outlet, useLocation } from "react-router-dom";
 
@@ -12,15 +12,13 @@ import CollectionView from "./components/CollectionView";
 import SearchBar from "./components/SearchBar";
 import "./css/main.css";
 
-/**
- * Layout：全局布局。注意 Layout 是作为 Route element 被 Router 渲染，
- * 所以可以在 Layout 内部使用 useLocation().
- */
 function LayoutInner() {
   const location = useLocation();
-  const [search, setSearch] = useState(""); // 搜索状态
+  const [search, setSearch] = useState("");
+  const [searchResults, setSearchResults] = useState([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const searchTimeoutRef = useRef(null);
 
-  // 禁用 Ctrl+S / Cmd+S
   useEffect(() => {
     const handleKeyDown = (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
@@ -34,9 +32,38 @@ function LayoutInner() {
     };
   }, []);
 
-  // 仅在以下场景显示搜索框：
-  //  - 首页：pathname === '/'
-  //  - 合集列表页：精确匹配 /collection/:collection （不包括 /collection/:collection/:slug）
+  useEffect(() => {
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+    }
+
+    if (!search.trim()) {
+      setSearchResults([]);
+      setIsSearching(false);
+      return;
+    }
+
+    setIsSearching(true);
+    searchTimeoutRef.current = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(search)}`);
+        const data = await res.json();
+        setSearchResults(data.data || []);
+      } catch (err) {
+        console.error("搜索失败:", err);
+        setSearchResults([]);
+      } finally {
+        setIsSearching(false);
+      }
+    }, 300);
+
+    return () => {
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
+      }
+    };
+  }, [search]);
+
   const pathname = location.pathname || "";
   const showSearch = pathname === "/" || /^\/collection\/[^\/]+$/.test(pathname);
 
@@ -45,7 +72,6 @@ function LayoutInner() {
       <header>
         <div className="page-container header-row" style={{ display: "flex", alignItems: "center", gap: 16 }}>
           <h1 className="main-page-header">Philosophical Toddler</h1>
-          {/* 仅在 showSearch 时渲染搜索 */}
           {showSearch ? (
             <div className="search-wrapper" style={{ marginLeft: "auto", display: "flex", justifyContent: "flex-end" }}>
               <SearchBar value={search} onChange={setSearch} />
@@ -54,18 +80,13 @@ function LayoutInner() {
         </div>
       </header>
 
-      {/* 把 search 通过 Outlet context 传给子路由（子组件可以 useOutletContext() 读取） */}
       <main className="page-container">
-        <Outlet context={{ search }} />
+        <Outlet context={{ search, searchResults, isSearching }} />
       </main>
     </div>
   );
 }
 
-/**
- * 由于 useLocation 必需在 Router 内部使用，我们在 Routes 中把 LayoutInner 作为 element。
- * 这里外层仍然是 BrowserRouter（不需要变动）。
- */
 function Layout() {
   return <LayoutInner />;
 }
@@ -85,6 +106,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
         <Route path="post/:slug" element={<PostView />} />
         <Route path="new" element={<NewPost />} />
         <Route path="edit/:slug" element={<EditPost />} />
+        <Route path="edit/:collection/:slug" element={<EditPost />} />
       </Route>
     </Routes>
   </BrowserRouter>

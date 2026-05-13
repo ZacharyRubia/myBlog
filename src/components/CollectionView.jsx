@@ -32,7 +32,6 @@ export default function CollectionView() {
       });
   }, [collection]);
 
-  // 在渲染时根据 search 过滤合集内文章
   const visiblePosts = posts.filter(post => {
     if (!search) return true;
     const title = post.title || "";
@@ -42,8 +41,6 @@ export default function CollectionView() {
   });
 
   return (
-    /* 这里不再使用 page-container（Layout 的 main 已经提供），
-       但保留一个语义容器 collection-view 以便单独样式扩展 */
     <div className="collection-view">
       <h1>合集: {collection || "（未指定）"}</h1>
       {error && <p style={{ color: "red" }}>{error}</p>}
@@ -65,7 +62,12 @@ export default function CollectionView() {
         ))}
       </div>
 
-      {/* ========== 在合集页面底部添加返回首页链接（与 PostView 保持相同样式） ========== */}
+      {visiblePosts.length === 0 && search && (
+        <div style={{ textAlign: "center", padding: 40, color: "#666" }}>
+          未找到与 "{search}" 相关的文章
+        </div>
+      )}
+
       <div className="back-links" style={{ marginTop: 18 }}>
         <Link to="/" className="back-button">← 返回首页</Link>
       </div>

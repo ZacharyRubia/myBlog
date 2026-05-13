@@ -10,9 +10,10 @@ export default function App() {
   const [error, setError] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
 
-  // 从 Outlet context 取到 search（如果没有 context 则为空字符串）
   const outlet = useOutletContext() || {};
-  const search = (outlet.search || "").toLowerCase();
+  const search = outlet.search || "";
+  const searchResults = outlet.searchResults || [];
+  const isSearching = outlet.isSearching || false;
 
   useEffect(() => {
     fetch(`/api/posts?page=${currentPage}&limit=10`)
@@ -24,27 +25,77 @@ export default function App() {
       .catch(err => setError(err.message));
   }, [currentPage]);
 
-  // 根据 search 动态过滤（匹配标题/摘要/作者）
-  const visiblePosts = posts.filter((post) => {
-    if (!search) return true;
-    const title = post.type === "collection" ? (post.name || "") : (post.title || "");
-    const excerpt = post.excerpt || post.firstExcerpt || "";
-    const author = post.author || "";
-    const combined = `${title} ${excerpt} ${author}`.toLowerCase();
-    return combined.includes(search);
-  });
-
   const handlePageChange = (page) => {
     if (page >= 1 && page <= pagination.totalPages) {
       setCurrentPage(page);
     }
   };
 
+  if (search && searchResults.length > 0) {
+    return (
+      <div>
+        <div style={{ marginBottom: 20, color: "#666", fontSize: 14 }}>
+          搜索 "{search}" 找到 {searchResults.length} 个结果
+        </div>
+        <div className="card-list">
+          {searchResults.map((item, idx) => (
+            <Link
+              key={idx}
+              to={
+                item.type === "collection"
+                  ? `/collection/${encodeURIComponent(item.name)}`
+                  : item.collection
+                    ? `/collection/${encodeURIComponent(item.collection)}/${encodeURIComponent(item.slug)}`
+                    : `/post/${encodeURIComponent(item.slug)}`
+              }
+              style={{ textDecoration: "none", color: "inherit" }}
+            >
+              <div className="card" style={{fontFamily:"Sarasa-Mono-SC-Nerd", fontSize: 20}}>
+                <div className="card-title">
+                  {item.type === "collection" ? `📁 ${item.title}` : item.title}
+                  {item.type === "post" && item.collection && (
+                    <span style={{ fontSize: 12, color: "#888", marginLeft: 8 }}>
+                      来自合集: {item.collection}
+                    </span>
+                  )}
+                </div>
+                <div className="card-meta">
+                  {item.author ? `作者: ${item.author}` : ""}
+                  {item.date ? ` | 时间: ${item.date}` : ""}
+                  {item.type === "collection" && item.count ? ` | 包含 ${item.count} 篇文章` : ""}
+                </div>
+                <div className="card-excerpt">
+                  {getExcerpt(item.excerpt)}
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (search && isSearching) {
+    return (
+      <div style={{ textAlign: "center", padding: 40, color: "#666" }}>
+        搜索中...
+      </div>
+    );
+  }
+
+  if (search && searchResults.length === 0 && !isSearching) {
+    return (
+      <div style={{ textAlign: "center", padding: 40, color: "#666" }}>
+        未找到与 "{search}" 相关的文章
+      </div>
+    );
+  }
+
   return (
     <div>
       {error && <p style={{ color: "red" }}>{error}</p>}
       <div className="card-list">
-        {visiblePosts.map((post, idx) => (
+        {posts.map((post, idx) => (
           <Link
             key={idx}
             to={
@@ -74,7 +125,6 @@ export default function App() {
         ))}
       </div>
 
-      {/* 分页组件 */}
       {pagination.totalPages > 1 && (
         <div className="pagination">
           <button
