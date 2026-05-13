@@ -5,9 +5,9 @@ export default function Home() {
   const [posts, setPosts] = useState([]);
 
   useEffect(() => {
-    fetch("http://localhost:3001/api/posts") // 获取文章列表
+    fetch("/api/posts") // 获取文章列表
       .then((res) => res.json())
-      .then((data) => setPosts(data))
+      .then((data) => setPosts(data.data || []))
       .catch((err) => console.error("获取文章列表失败：", err));
   }, []);
 
@@ -16,17 +16,17 @@ export default function Home() {
       {posts.map((post) => (
         <div key={post.slug} className="post-card">
           <h2 className="post-title">
-            <Link to={`/post/${post.slug}`}>
-              {post.meta?.title || post.slug}
+            <Link to={post.type === "collection" ? `/collection/${encodeURIComponent(post.name)}` : `/post/${encodeURIComponent(post.slug)}`}>
+              {post.title || post.name || post.slug}
             </Link>
           </h2>
           <div className="post-meta">
-            {post.meta?.author || "佚名"} ・{" "}
-            {post.meta?.date
-              ? new Date(post.meta.date).toLocaleDateString()
+            {post.author || "佚名"} ・{" "}
+            {post.date || post.firstDate
+              ? new Date(post.date || post.firstDate).toLocaleDateString()
               : ""}
           </div>
-          <p>{post.meta?.description || "（这篇文章没有简介）"}</p>
+          <p>{post.excerpt || "（这篇文章没有简介）"}</p>
         </div>
       ))}
     </div>

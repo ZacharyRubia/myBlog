@@ -7,11 +7,11 @@ export default function PostList() {
 
   useEffect(() => {
     const url = collection
-      ? `http://localhost:3001/api/collection/${collection}`
-      : `http://localhost:3001/api/posts`;
+      ? `/api/collection/${encodeURIComponent(collection)}`
+      : `/api/posts`;
     fetch(url)
       .then((r) => r.json())
-      .then(setPosts)
+      .then(data => setPosts(data.data || data))
       .catch((e) => console.error(e));
   }, [collection]);
 
