@@ -5,8 +5,8 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --only=production
 
-COPY . .
+COPY server.js ./
 
-EXPOSE 3001 5173
+EXPOSE 3001
 
-CMD ["npm", "run", "server"]
+CMD ["node", "server.js"]

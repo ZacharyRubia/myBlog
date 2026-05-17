@@ -1,0 +1,55 @@
+/* src/css/PostView.css */
+
+.post-view {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 20px;
+  border: 1px solid #ccc;
+  background-color: #fff;
+}
+
+.post-title {
+  margin-bottom: 10px;
+  font-size: 28px;
+}
+
+.post-meta {
+  margin-bottom: 20px;
+  color: #555;
+}
+
+.post-actions {
+  margin-top: 20px;
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.post-button {
+  text-decoration: none;
+  color: #000;
+  font-size: 14px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.post-button:hover {
+  opacity: 0.7;
+}
+
+.post-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.back-links {
+  margin-top: 20px;
+}
+
+.back-button {
+  margin-right: 10px;
+  text-decoration: none;
+  color: #000000;
+}

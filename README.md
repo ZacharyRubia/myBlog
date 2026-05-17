@@ -19,24 +19,75 @@
 - Gray-matter (Markdown 元数据解析)
 - fs-extra (文件系统操作)
 
+## 项目结构
+
+```
+myBlog/
+├── backend/             # 后端服务
+│   ├── server.js       # Express API 服务器
+│   ├── package.json
+│   └── Dockerfile
+├── frontend/            # 前端应用
+│   ├── src/
+│   │   ├── components/ # React 组件
+│   │   ├── css/        # 样式文件
+│   │   ├── utils/      # 工具函数
+│   │   └── ...
+│   ├── index.html
+│   ├── vite.config.js
+│   ├── package.json
+│   └── Dockerfile
+├── posts/               # 文章目录（Markdown 文件）
+├── uploads/             # 上传文件目录
+├── trash/               # 回收站目录
+├── docs/                # 项目文档
+├── docker-compose.yml   # Docker 编排配置
+└── package.json         # 根项目配置
+```
+
 ## 快速开始
 
-### 安装依赖
+### 方式一：使用 npm 脚本（推荐）
 
 ```bash
+# 安装所有依赖（后端 + 前端）
+npm run install:all
+
+# 同时启动前后端开发服务器
+npm run dev
+```
+
+### 方式二：分别启动
+
+```bash
+# 启动后端
+cd backend
 npm install
+npm start          # 或 npm run dev (带 watch)
+
+# 启动前端（新终端）
+cd frontend
+npm install
+npm run dev
 ```
 
-### 启动服务
+### 方式三：使用 Docker
 
 ```bash
-# Windows
-start.bat
+# 构建并启动所有服务
+docker-compose build
+docker-compose up -d
 
-# 或分别启动
-npm run server   # 后端 (http://localhost:3001)
-npm run dev      # 前端 (http://localhost:5173)
+# 停止服务
+docker-compose down
 ```
+
+## 访问地址
+
+| 服务 | 地址 |
+|------|------|
+| 前端 | http://localhost:5173 |
+| 后端 API | http://localhost:3001 |
 
 ## 功能特性
 
@@ -48,27 +99,6 @@ npm run dev      # 前端 (http://localhost:5173)
 - ✅ 文章编辑与删除
 - ✅ 回收站机制
 - ✅ 图片上传与引用
-
-## 项目结构
-
-```
-myBlog/
-├── posts/              # 文章目录（Markdown 文件）
-│   ├── Git/
-│   ├── Latex/
-│   ├── 数值分析/
-│   └── ...
-├── server/
-│   └── server.js       # Express API 服务器
-├── src/
-│   ├── components/     # React 组件
-│   ├── pages/          # 页面组件
-│   ├── hooks/           # 自定义 Hooks
-│   ├── utils/          # 工具函数
-│   └── css/            # 样式文件
-├── docs/               # 项目文档
-└── public/             # 静态资源
-```
 
 ## 文章目录说明
 
@@ -93,3 +123,15 @@ myBlog/
 - 后端 API: `3001`
 - 前端开发服务器: `5173`（动态端口）
 - Vite 代理: `/api` → `http://localhost:3001`
+
+## Docker 部署
+
+```bash
+# 开发环境
+docker-compose up -d
+
+# 生产环境
+docker-compose -f docker-compose.prod.yml up -d
+```
+
+更多 Docker 测试说明请查看：`docs/test/docker-deployment-test.md`

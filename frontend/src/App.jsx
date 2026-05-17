@@ -50,9 +50,9 @@ export default function App() {
               }
               style={{ textDecoration: "none", color: "inherit" }}
             >
-              <div className="card" style={{fontFamily:"Sarasa-Mono-SC-Nerd", fontSize: 20}}>
+              <div className="card" style={{ fontFamily: "Sarasa-Mono-SC-Nerd", fontSize: 20 }}>
                 <div className="card-title">
-                  {item.type === "collection" ? `📁 ${item.title}` : item.title}
+                  {item.type === "collection" ? item.title : item.title}
                   {item.type === "post" && item.collection && (
                     <span style={{ fontSize: 12, color: "#888", marginLeft: 8 }}>
                       来自合集: {item.collection}
@@ -91,35 +91,65 @@ export default function App() {
     );
   }
 
+  const websiteToolsPost = {
+    title: "Website Tools",
+    slug: "website-tools",
+    type: "tool",
+    excerpt: "网站工具和功能入口"
+  };
+
+  const getSortKey = (post) => {
+    if (post.type === "tool") return post.title;
+    if (post.type === "collection") return post.name;
+    return post.title;
+  };
+
+  const allItems = [websiteToolsPost, ...posts].sort((a, b) =>
+    getSortKey(a).localeCompare(getSortKey(b))
+  );
+
+  const getDisplayTitle = (post) => {
+    if (post.type === "tool") return post.title;
+    if (post.type === "collection") return post.name;
+    return post.title;
+  };
+
+  const getDisplayMeta = (post) => {
+    if (post.type === "tool") return "";
+    if (post.type === "collection") {
+      return `作者: ${post.author || "佚名"} | 首篇时间: ${post.firstDate || "未知"}`;
+    }
+    return `作者: ${post.author || "佚名"} | 时间: ${post.date || "未知"}`;
+  };
+
+  const getDisplayExcerpt = (post) => {
+    if (post.type === "tool") return post.excerpt;
+    if (post.type === "collection") return getExcerpt(post.firstExcerpt);
+    return getExcerpt(post.excerpt);
+  };
+
+  const getLink = (post) => {
+    if (post.type === "tool") return "/tools";
+    if (post.type === "collection") return `/collection/${encodeURIComponent(post.name)}`;
+    return `/post/${encodeURIComponent(post.slug)}`;
+  };
+
   return (
     <div>
       {error && <p style={{ color: "red" }}>{error}</p>}
       <div className="card-list">
-        {posts.map((post, idx) => (
+        {allItems.map((post, idx) => (
           <Link
             key={idx}
-            to={
-              post.type === "collection"
-                ? `/collection/${encodeURIComponent(post.name)}`
-                : `/post/${encodeURIComponent(post.slug)}`
-            }
+            to={getLink(post)}
             style={{ textDecoration: "none", color: "inherit" }}
           >
-            <div className="card" style={{fontFamily:"Sarasa-Mono-SC-Nerd", fontSize: 20}}>
-              <div className="card-title">
-                {post.type === "collection" ? post.name : post.title}
-              </div>
-              <div className="card-meta">
-                作者: {post.author || "佚名"}{" "}
-                {post.type === "collection"
-                  ? ` | 首篇时间: ${post.firstDate || "未知"}`
-                  : ` | 时间: ${post.date || "未知"}`}
-              </div>
-              <div className="card-excerpt">
-                {getExcerpt(
-                  post.type === "collection" ? post.firstExcerpt : post.excerpt
-                )}
-              </div>
+            <div className="card" style={{ fontFamily: "Sarasa-Mono-SC-Nerd", fontSize: 20 }}>
+              <div className="card-title">{getDisplayTitle(post)}</div>
+              {post.type !== "tool" && (
+                <div className="card-meta">{getDisplayMeta(post)}</div>
+              )}
+              <div className="card-excerpt">{getDisplayExcerpt(post)}</div>
             </div>
           </Link>
         ))}

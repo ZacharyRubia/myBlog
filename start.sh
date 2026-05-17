@@ -1,19 +1,34 @@
 #!/bin/bash
 
-echo "正在启动博客系统..."
+echo "========================================"
+echo "  MyBlog 博客系统启动脚本"
+echo "========================================"
+echo ""
 
-echo "启动后端服务器 (http://localhost:3001)..."
-# 让后端在后台运行
-(cd "$(dirname "$0")" && node ./server/server.js > backend.log 2>&1 &)
+echo "[1/2] 启动后端服务 (端口 3001)..."
+cd backend
+npm install
+npm start &
+BACKEND_PID=$!
+cd ..
 
-echo "等待后端服务器启动..."
 sleep 3
 
-echo "启动前端开发服务器..."
-# 让前端在前台运行，这样脚本就不会退出
-(cd "$(dirname "$0")" && npm run dev)
+echo "[2/2] 启动前端服务 (端口 5173)..."
+cd frontend
+npm install
+npm run dev &
+FRONTEND_PID=$!
+cd ..
 
-# 注意：上面的命令会一直占用终端，因此下面的两行不会被执行，这是正常的
-# echo "博客系统启动完成！"
-# echo "后端地址: http://localhost:3001"
-# echo "前端地址: 请查看前端终端窗口显示的URL (通常是 http://localhost:5173 或其他端口)"
+echo ""
+echo "========================================"
+echo "  服务启动中..."
+echo "  后端: http://localhost:3001"
+echo "  前端: http://localhost:5173"
+echo "========================================"
+echo ""
+echo "按 Ctrl+C 停止所有服务"
+
+trap "echo '正在停止服务...'; kill $BACKEND_PID $FRONTEND_PID 2>/dev/null; exit" INT
+wait

@@ -1,18 +1,9 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
 # Dependencies
 node_modules/
 
-# Build output
-dist
-dist-ssr
+# Build outputs
+dist/
+dist-ssr/
 *.local
 
 # Environment files
@@ -20,39 +11,55 @@ dist-ssr
 .env.local
 .env.*.local
 
+# Logs
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
-.idea
-.DS_Store
+.idea/
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
-
-# System files
+.DS_Store
 Thumbs.db
 
-#压缩包
+# Archives
 *.7z
 *.zip
 *.rar
 *.tar
 *.gz
 
-# 上传的文件目录（用户上传的图片）
-uploads/
-
-# 临时/缓存文件
+# Temporary and cache files
 .cache/
 *.tmp
 *.temp
 
-# 后端日志
+# Project-specific files
 backend.log
 frontend.log
 
-# 播客文章
+# blog
 posts/
+
+# Uploads directory (user-uploaded images)
+uploads/
+
+# Test coverage
+coverage/
+
+# trash
+trash/
+
+# TypeScript build artifacts
+*.tsbuildinfo

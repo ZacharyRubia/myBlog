@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./posts:/app/posts
+      - ./uploads:/app/uploads
+      - ./trash:/app/trash
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "80:5173"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  posts:
+  uploads:
+  trash:
