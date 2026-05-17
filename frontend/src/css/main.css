@@ -1,5 +1,37 @@
 /* src/css/main.css */
 
+:root {
+  --color-primary: #000;
+  --color-secondary: #555;
+  --color-background: #fff;
+  --color-text: #222;
+  --color-border: #cfcfcf;
+  --color-border-focus: #333;
+  --color-accent: #000;
+  --color-accent-hover: #333;
+  --color-placeholder: #999;
+  --color-hover-bg: #f5f5f5;
+
+  --font-heading: "Pacifico-Regular", "Arial", sans-serif;
+  --font-body: "Sarasa-Mono-SC-Nerd", "Arial", sans-serif;
+  --font-mono: "Sarasa-Mono-SC-Nerd", monospace;
+
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.2s ease;
+
+  --shadow-card: 0 2px 4px rgba(0, 0, 0, 0.1);
+  --shadow-card-hover: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
 /* 如果你用自定义字体（如 Pacifico），保留 @font-face（路径按项目存放） */
 @font-face {
   font-family: Pacifico-Regular;

@@ -344,15 +344,11 @@ app.get("/api/posts/:slug", (req, res) => {
   }
 });
 
-// 更新文章
+// 更新文章 API
 app.put("/api/posts/:slug", (req, res) => {
   try {
     const { slug } = req.params;
     const { title, content, author } = req.body;
-    
-    if (!content) {
-      return res.status(400).json({ error: "内容不能为空" });
-    }
 
     let filePath = path.join(POSTS_DIR, `${slug}.md`);
     let folderPath;
@@ -360,7 +356,7 @@ app.put("/api/posts/:slug", (req, res) => {
     if (!fs.existsSync(filePath)) {
       folderPath = path.join(POSTS_DIR, slug);
       filePath = path.join(folderPath, "index.md");
-      
+
       if (!fs.existsSync(filePath)) {
         filePath = path.join(folderPath, `${slug}.md`);
       }
@@ -370,42 +366,20 @@ app.put("/api/posts/:slug", (req, res) => {
       return res.status(404).json({ error: "文章不存在" });
     }
 
-    const date = new Date().toISOString().split('T')[0];
-    const frontmatter = { title, author, date };
-    const markdown = matter.stringify(content, frontmatter);
-    
+    const raw = fs.readFileSync(filePath, "utf-8");
+    const parsed = matter(raw);
+    const existingDate = parsed.data.date;
+
+    const frontmatter = {
+      title: title || parsed.data.title,
+      author: author || parsed.data.author,
+      date: existingDate
+    };
+    const markdown = matter.stringify(content || parsed.content, frontmatter);
+
     fs.writeFileSync(filePath, markdown, "utf-8");
-    
-    res.json({ ok: true, message: "更新成功" });
-  } catch (err) {
-    console.error("更新文章失败:", err);
-    res.status(500).json({ error: "更新失败" });
-  }
-});
 
-// 更新合集中的文章
-app.put("/api/posts/:collection/:slug", (req, res) => {
-  try {
-    const { collection, slug } = req.params;
-    const { title, content, author } = req.body;
-    
-    if (!content) {
-      return res.status(400).json({ error: "内容不能为空" });
-    }
-
-    const filePath = path.join(POSTS_DIR, collection, `${slug}.md`);
-    
-    if (!fs.existsSync(filePath)) {
-      return res.status(404).json({ error: "文章不存在" });
-    }
-
-    const date = new Date().toISOString().split('T')[0];
-    const frontmatter = { title, author, date };
-    const markdown = matter.stringify(content, frontmatter);
-    
-    fs.writeFileSync(filePath, markdown, "utf-8");
-    
-    res.json({ ok: true, message: "更新成功" });
+    res.json({ ok: true, slug, message: "更新成功" });
   } catch (err) {
     console.error("更新文章失败:", err);
     res.status(500).json({ error: "更新失败" });
@@ -462,39 +436,6 @@ app.post("/api/posts", (req, res) => {
   } catch (err) {
     console.error("创建文章失败:", err);
     res.status(500).json({ error: "创建失败" });
-  }
-});
-
-// 更新文章 API
-app.put("/api/posts/:slug", (req, res) => {
-  try {
-    const { slug } = req.params;
-    const { title, content, author } = req.body;
-    
-    const folderPath = path.join(POSTS_DIR, slug);
-    const filePath = path.join(folderPath, "index.md");
-    
-    if (!fs.existsSync(filePath)) {
-      return res.status(404).json({ error: "文章不存在" });
-    }
-
-    const raw = fs.readFileSync(filePath, "utf-8");
-    const parsed = matter(raw);
-    const existingDate = parsed.data.date;
-
-    const frontmatter = { 
-      title: title || parsed.data.title, 
-      author: author || parsed.data.author, 
-      date: existingDate 
-    };
-    const markdown = matter.stringify(content || parsed.content, frontmatter);
-    
-    fs.writeFileSync(filePath, markdown, "utf-8");
-    
-    res.json({ ok: true, slug, message: "更新成功" });
-  } catch (err) {
-    console.error("更新文章失败:", err);
-    res.status(500).json({ error: "更新失败" });
   }
 });
 

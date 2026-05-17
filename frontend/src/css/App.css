@@ -12,33 +12,34 @@
 }
 
 .card {
-  border: 1px solid black;
-  padding: 16px;
-  background-color: white;
-  transition: border-color 0.2s ease, transform 0.2s ease;
+  border: 1px solid var(--color-primary);
+  padding: var(--spacing-md);
+  background-color: var(--color-background);
+  transition: border-color var(--transition-normal), transform var(--transition-normal), box-shadow var(--transition-normal);
 }
 
 .card:hover {
-  border-color: #333;
+  border-color: var(--color-border-focus);
   transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
 }
 
 .card-title {
   font-size: 1.2rem;
   font-weight: bold;
-  margin-bottom: 8px;
+  margin-bottom: var(--spacing-sm);
 }
 
 .card-meta {
   font-size: 0.85rem;
-  color: #555;
-  margin-bottom: 8px;
+  color: var(--color-secondary);
+  margin-bottom: var(--spacing-sm);
 }
 
 .card-excerpt {
   font-size: 0.95rem;
   line-height: 1.4;
-  color: #222;
+  color: var(--color-text);
 }
 
 /* 分页样式 */
@@ -48,23 +49,23 @@
   align-items: center;
   gap: 20px;
   margin-top: 30px;
-  padding: 20px 0;
+  padding: var(--spacing-lg) 0;
   border-top: 1px solid #eee;
 }
 
 .pagination-button {
-  padding: 8px 16px;
-  border: 1px solid #000;
-  background-color: white;
-  color: #000;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--color-primary);
+  background-color: var(--color-background);
+  color: var(--color-primary);
   cursor: pointer;
-  border-radius: 4px;
-  transition: background-color 0.2s ease;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--transition-normal), color var(--transition-normal);
 }
 
 .pagination-button:hover:not(:disabled) {
-  background-color: #000;
-  color: white;
+  background-color: var(--color-primary);
+  color: var(--color-background);
 }
 
 .pagination-button:disabled {
@@ -74,7 +75,7 @@
 
 .pagination-info {
   font-size: 0.9rem;
-  color: #555;
+  color: var(--color-secondary);
 }
 
 /* 响应式布局 */

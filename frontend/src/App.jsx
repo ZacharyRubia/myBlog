@@ -9,6 +9,7 @@ export default function App() {
   const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, totalPages: 1 });
   const [error, setError] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [loading, setLoading] = useState(true);
 
   const outlet = useOutletContext() || {};
   const search = outlet.search || "";
@@ -16,14 +17,22 @@ export default function App() {
   const isSearching = outlet.isSearching || false;
 
   useEffect(() => {
+    setLoading(true);
     fetch(`/api/posts?page=${currentPage}&limit=10`)
       .then(res => res.json())
       .then(data => {
         setPosts(data.data || data);
         setPagination(data.pagination || { page: 1, limit: 10, total: data.length, totalPages: 1 });
       })
-      .catch(err => setError(err.message));
+      .catch(err => setError(err.message))
+      .finally(() => setLoading(false));
   }, [currentPage]);
+
+  const getItemKey = (post) => {
+    if (post.type === "tool") return `tool-${post.title}`;
+    if (post.type === "collection") return `collection-${post.name}`;
+    return `post-${post.slug}`;
+  };
 
   const handlePageChange = (page) => {
     if (page >= 1 && page <= pagination.totalPages) {
@@ -31,16 +40,27 @@ export default function App() {
     }
   };
 
+  if (loading) {
+    return (
+      <div style={{ textAlign: "center", padding: 40, color: "#666" }}>
+        加载中...
+      </div>
+    );
+  }
+
   if (search && searchResults.length > 0) {
+    const sortedResults = [...searchResults].sort((a, b) =>
+      (a.title || "").localeCompare(b.title || "")
+    );
     return (
       <div>
         <div style={{ marginBottom: 20, color: "#666", fontSize: 14 }}>
           搜索 "{search}" 找到 {searchResults.length} 个结果
         </div>
         <div className="card-list">
-          {searchResults.map((item, idx) => (
+          {sortedResults.map((item, idx) => (
             <Link
-              key={idx}
+              key={getItemKey(item)}
               to={
                 item.type === "collection"
                   ? `/collection/${encodeURIComponent(item.name)}`
@@ -52,7 +72,7 @@ export default function App() {
             >
               <div className="card" style={{ fontFamily: "Sarasa-Mono-SC-Nerd", fontSize: 20 }}>
                 <div className="card-title">
-                  {item.type === "collection" ? item.title : item.title}
+                  {item.title}
                   {item.type === "post" && item.collection && (
                     <span style={{ fontSize: 12, color: "#888", marginLeft: 8 }}>
                       来自合集: {item.collection}
@@ -124,7 +144,7 @@ export default function App() {
 
   const getDisplayExcerpt = (post) => {
     if (post.type === "tool") return post.excerpt;
-    if (post.type === "collection") return getExcerpt(post.firstExcerpt);
+    if (post.type === "collection") return getExcerpt(post.excerpt);
     return getExcerpt(post.excerpt);
   };
 
@@ -134,13 +154,21 @@ export default function App() {
     return `/post/${encodeURIComponent(post.slug)}`;
   };
 
+  if (allItems.length === 0) {
+    return (
+      <div style={{ textAlign: "center", padding: 40, color: "#666" }}>
+        暂无文章
+      </div>
+    );
+  }
+
   return (
     <div>
       {error && <p style={{ color: "red" }}>{error}</p>}
       <div className="card-list">
-        {allItems.map((post, idx) => (
+        {allItems.map((post) => (
           <Link
-            key={idx}
+            key={getItemKey(post)}
             to={getLink(post)}
             style={{ textDecoration: "none", color: "inherit" }}
           >
