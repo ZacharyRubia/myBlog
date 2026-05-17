@@ -1,8 +1,21 @@
 // src/App.jsx
 import React, { useEffect, useState } from "react";
-import { Link, useOutletContext } from "react-router-dom";
+import { useOutletContext } from "react-router-dom";
 import "./css/App.css";
-import { getExcerpt } from "./utils";
+import PostCard, { getItemKey } from "./components/PostCard";
+
+const websiteToolsPost = {
+  title: "Website Tools",
+  slug: "website-tools",
+  type: "tool",
+  excerpt: "网站工具和功能入口"
+};
+
+const getSortKey = (post) => {
+  if (post.type === "tool") return post.title;
+  if (post.type === "collection") return post.name;
+  return post.title;
+};
 
 export default function App() {
   const [posts, setPosts] = useState([]);
@@ -28,12 +41,6 @@ export default function App() {
       .finally(() => setLoading(false));
   }, [currentPage]);
 
-  const getItemKey = (post) => {
-    if (post.type === "tool") return `tool-${post.title}`;
-    if (post.type === "collection") return `collection-${post.name}`;
-    return `post-${post.slug}`;
-  };
-
   const handlePageChange = (page) => {
     if (page >= 1 && page <= pagination.totalPages) {
       setCurrentPage(page);
@@ -58,37 +65,8 @@ export default function App() {
           搜索 "{search}" 找到 {searchResults.length} 个结果
         </div>
         <div className="card-list">
-          {sortedResults.map((item, idx) => (
-            <Link
-              key={getItemKey(item)}
-              to={
-                item.type === "collection"
-                  ? `/collection/${encodeURIComponent(item.name)}`
-                  : item.collection
-                    ? `/collection/${encodeURIComponent(item.collection)}/${encodeURIComponent(item.slug)}`
-                    : `/post/${encodeURIComponent(item.slug)}`
-              }
-              style={{ textDecoration: "none", color: "inherit" }}
-            >
-              <div className="card" style={{ fontFamily: "Sarasa-Mono-SC-Nerd", fontSize: 20 }}>
-                <div className="card-title">
-                  {item.title}
-                  {item.type === "post" && item.collection && (
-                    <span style={{ fontSize: 12, color: "#888", marginLeft: 8 }}>
-                      来自合集: {item.collection}
-                    </span>
-                  )}
-                </div>
-                <div className="card-meta">
-                  {item.author ? `作者: ${item.author}` : ""}
-                  {item.date ? ` | 时间: ${item.date}` : ""}
-                  {item.type === "collection" && item.count ? ` | 包含 ${item.count} 篇文章` : ""}
-                </div>
-                <div className="card-excerpt">
-                  {getExcerpt(item.excerpt)}
-                </div>
-              </div>
-            </Link>
+          {sortedResults.map((item) => (
+            <PostCard key={getItemKey(item)} post={item} showCollectionBadge />
           ))}
         </div>
       </div>
@@ -111,48 +89,9 @@ export default function App() {
     );
   }
 
-  const websiteToolsPost = {
-    title: "Website Tools",
-    slug: "website-tools",
-    type: "tool",
-    excerpt: "网站工具和功能入口"
-  };
-
-  const getSortKey = (post) => {
-    if (post.type === "tool") return post.title;
-    if (post.type === "collection") return post.name;
-    return post.title;
-  };
-
   const allItems = [websiteToolsPost, ...posts].sort((a, b) =>
     getSortKey(a).localeCompare(getSortKey(b))
   );
-
-  const getDisplayTitle = (post) => {
-    if (post.type === "tool") return post.title;
-    if (post.type === "collection") return post.name;
-    return post.title;
-  };
-
-  const getDisplayMeta = (post) => {
-    if (post.type === "tool") return "";
-    if (post.type === "collection") {
-      return `作者: ${post.author || "佚名"} | 首篇时间: ${post.firstDate || "未知"}`;
-    }
-    return `作者: ${post.author || "佚名"} | 时间: ${post.date || "未知"}`;
-  };
-
-  const getDisplayExcerpt = (post) => {
-    if (post.type === "tool") return post.excerpt;
-    if (post.type === "collection") return getExcerpt(post.excerpt);
-    return getExcerpt(post.excerpt);
-  };
-
-  const getLink = (post) => {
-    if (post.type === "tool") return "/tools";
-    if (post.type === "collection") return `/collection/${encodeURIComponent(post.name)}`;
-    return `/post/${encodeURIComponent(post.slug)}`;
-  };
 
   if (allItems.length === 0) {
     return (
@@ -167,19 +106,7 @@ export default function App() {
       {error && <p style={{ color: "red" }}>{error}</p>}
       <div className="card-list">
         {allItems.map((post) => (
-          <Link
-            key={getItemKey(post)}
-            to={getLink(post)}
-            style={{ textDecoration: "none", color: "inherit" }}
-          >
-            <div className="card" style={{ fontFamily: "Sarasa-Mono-SC-Nerd", fontSize: 20 }}>
-              <div className="card-title">{getDisplayTitle(post)}</div>
-              {post.type !== "tool" && (
-                <div className="card-meta">{getDisplayMeta(post)}</div>
-              )}
-              <div className="card-excerpt">{getDisplayExcerpt(post)}</div>
-            </div>
-          </Link>
+          <PostCard key={getItemKey(post)} post={post} />
         ))}
       </div>
 
