@@ -34,11 +34,27 @@ app.use("/posts", express.static(POSTS_DIR));
 const storage = multer.memoryStorage();
 const upload = multer({
   storage: storage,
+  limits: {
+    fileSize: 5 * 1024 * 1024 // 限制文件大小为 5MB
+  },
   fileFilter: (req, file, cb) => {
-    const allowed = /jpeg|jpg|png|gif|webp/;
-    const ext = allowed.test(path.extname(file.originalname).toLowerCase());
-    if (ext) cb(null, true);
-    else cb(new Error("仅允许上传图片"));
+    const allowedExtensions = /\.(jpeg|jpg|png|gif|webp)$/i;
+    const allowedMimeTypes = [
+      'image/jpeg',
+      'image/jpg',
+      'image/png',
+      'image/gif',
+      'image/webp'
+    ];
+    
+    const isValidExtension = allowedExtensions.test(file.originalname);
+    const isValidMimeType = allowedMimeTypes.includes(file.mimetype);
+    
+    if (isValidExtension && isValidMimeType) {
+      cb(null, true);
+    } else {
+      cb(new Error("仅允许上传 jpeg/jpg/png/gif/webp 格式的图片"));
+    }
   }
 });
 
@@ -206,6 +222,7 @@ app.get("/api/search", (req, res) => {
                 name: entry.name,
                 title: entry.name,
                 count: mdFiles.length,
+                excerpt: `合集中包含 ${mdFiles.length} 篇文章`,
                 matchField: "collectionName",
               });
             }
@@ -448,6 +465,10 @@ app.post("/api/upload", upload.single("file"), (req, res) => {
       return res.status(400).json({ error: "缺少文章 slug 参数" });
     }
 
+    if (!req.file) {
+      return res.status(400).json({ error: "未找到上传的文件" });
+    }
+
     let articlePath;
     let imagesDir;
 
@@ -489,7 +510,7 @@ app.post("/api/upload", upload.single("file"), (req, res) => {
     res.json({ url: relativePath });
   } catch (err) {
     console.error("上传失败:", err);
-    res.status(500).json({ error: "上传失败" });
+    res.status(500).json({ error: err.message || "上传失败" });
   }
 });
 

@@ -26,7 +26,6 @@ function LayoutInner() {
     const handleKeyDown = (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
         event.preventDefault();
-        console.log("已阻止保存页面的快捷键 Ctrl+S / Cmd+S");
       }
     };
     window.addEventListener("keydown", handleKeyDown);
